@@ -10,9 +10,13 @@ module.exports = async function handler(req, res) {
     if (Array.isArray(value)) headers.set(key, value.join(", "));
     else if (value !== undefined) headers.set(key, String(value));
   }
-  const origin = req.headers.origin || ((req.headers["x-forwarded-proto"] || "https") + "://" + req.headers.host);
+  // Neon Auth validates the browser origin. Vercel internal fetches may omit Origin
+  // or supply an internal Host, so use EduZone’s canonical production origin as fallback.
+  const origin = req.headers.origin || "https://eduzone-indol.vercel.app";
+  const originHost = new URL(origin).host;
   headers.set("origin", origin);
-  headers.set("x-forwarded-host", req.headers.host || new URL(origin).host);
+  headers.set("x-forwarded-host", originHost);
+  headers.set("x-forwarded-proto", new URL(origin).protocol.replace(":", ""));
   let body;
   if (!["GET", "HEAD"].includes(req.method)) {
     if (typeof req.body === "string" || Buffer.isBuffer(req.body)) body = req.body;
