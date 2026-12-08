@@ -23,6 +23,14 @@ function validate(item) {
   if (!["http:", "https:"].includes(parsed.protocol)) return { error: "Only http and https links are allowed." };
   if (!["school", "college", "exam"].includes(item.level)) return { error: "Choose a valid learning level." };
   if (!["science", "maths", "computing", "language", "social", "business", "general"].includes(item.subject)) return { error: "Choose a valid subject." };
+  const reuseStatus = item.reuse_status === "reusable" ? "reusable" : "link_only";
+  const license = String(item.license || "Reuse permission not verified").trim().slice(0, 240);
+  const licenseUrl = String(item.license_url || "").trim().slice(0, 500);
+  if (reuseStatus === "reusable") {
+    if (!license || !licenseUrl) return { error: "A reusable resource must include its exact licence and official licence/terms URL." };
+    try { const licence = new URL(licenseUrl); if (licence.protocol !== "https:") return { error: "The licence/terms URL must use HTTPS." }; }
+    catch (_) { return { error: "Enter a valid official licence/terms URL." }; }
+  }
   return { value: {
     title, description, url: parsed.href, level: item.level, subject: item.subject,
     type: String(item.type || "Learning resource").trim().slice(0, 100),
@@ -31,9 +39,9 @@ function validate(item) {
     languages: String(item.languages || "Not specified").trim().slice(0, 120),
     class_range: String(item.class_range || "").trim().slice(0, 100),
     exam: String(item.exam || "").trim().slice(0, 140),
-    license: String(item.license || "Reuse permission not verified").trim().slice(0, 240),
-    reuse_status: item.reuse_status === "reusable" ? "reusable" : "link_only",
-    license_url: String(item.license_url || "").trim().slice(0, 500),
+    license,
+    reuse_status: reuseStatus,
+    license_url: licenseUrl,
     resource_format: String(item.resource_format || item.type || "Web resource").trim().slice(0, 80),
     verified_at: item.verified_at || null
   }};
@@ -86,7 +94,7 @@ module.exports = async function handler(req, res) {
     if (!id) return send(res, 400, { error: "Resource id is required." });
     const result = await db().query(
       "UPDATE public.eduzone_resources SET title=$2,level=$3,subject=$4,tags=$5,type=$6,description=$7,url=$8,icon=$9,languages=$10,class_range=$11,exam=$12,license=$13,reuse_status=$14,license_url=$15,resource_format=$16,verified_at=$17,updated_at=now() WHERE id=$1 RETURNING id",
-      [id,v.title,v.level,v.subject,v.tags,v.type,v.description,v.url,v.icon]
+      [id,v.title,v.level,v.subject,v.tags,v.type,v.description,v.url,v.icon,v.languages,v.class_range,v.exam,v.license,v.reuse_status,v.license_url,v.resource_format,v.verified_at]
     );
     return send(res, result.rowCount ? 200 : 404, result.rowCount ? { id, ...v } : { error: "Resource not found." });
   } catch (error) {
