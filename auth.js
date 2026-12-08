@@ -91,6 +91,8 @@ function resetForm() {
   $("resourceForm").reset();
   $("editResourceId").value = "";
   $("adminIcon").value = "📘";
+  $("adminReuseStatus").value = "link_only";
+  $("adminLicense").value = "Reuse permission not verified";
   $("formHeading").textContent = "Add a learning resource";
   $("saveResource").textContent = "Save resource";
   $("cancelEdit").hidden = true;
@@ -104,6 +106,13 @@ function fillForm(item) {
   $("adminUrl").value = item.url;
   $("adminType").value = item.type;
   $("adminIcon").value = item.icon || "📘";
+  $("adminLanguages").value = item.languages || "";
+  $("adminClassRange").value = item.class_range || "";
+  $("adminExam").value = item.exam || "";
+  $("adminReuseStatus").value = item.reuse_status === "reusable" ? "reusable" : "link_only";
+  $("adminFormat").value = item.resource_format || item.type || "";
+  $("adminLicense").value = item.license || "";
+  $("adminLicenseUrl").value = item.license_url || "";
   $("formHeading").textContent = "Edit learning resource";
   $("saveResource").textContent = "Update resource";
   $("cancelEdit").hidden = false;
@@ -147,6 +156,14 @@ $("resourceForm").addEventListener("submit", async (event) => {
   const button = $("saveResource");
   button.disabled = true;
   const id = $("editResourceId").value;
+  const reuseStatus = $("adminReuseStatus").value;
+  const license = $("adminLicense").value.trim();
+  const licenseUrl = $("adminLicenseUrl").value.trim();
+  if (reuseStatus === "reusable" && (!license || !licenseUrl)) {
+    setStatus("adminStatus", "Enter the exact licence and official licence URL, or choose link out only.", true);
+    button.disabled = false;
+    return;
+  }
   const payload = {
     id,
     title: $("adminTitle").value.trim(),
@@ -155,7 +172,14 @@ $("resourceForm").addEventListener("submit", async (event) => {
     description: $("adminDescription").value.trim(),
     url: $("adminUrl").value.trim(),
     type: $("adminType").value.trim() || "Learning resource",
-    icon: $("adminIcon").value.trim() || "📘"
+    icon: $("adminIcon").value.trim() || "📘",
+    languages: $("adminLanguages").value.trim() || "Not specified",
+    class_range: $("adminClassRange").value.trim(),
+    exam: $("adminExam").value.trim(),
+    reuse_status: reuseStatus,
+    resource_format: $("adminFormat").value.trim() || $("adminType").value.trim() || "Web resource",
+    license,
+    license_url: licenseUrl
   };
   try {
     await api("/api/resources", { method: id ? "PUT" : "POST", body: JSON.stringify(payload) });
