@@ -22,12 +22,20 @@ function validate(item) {
   if (!description || description.length > 1200) return { error: "Description is required (maximum 1,200 characters)." };
   if (!["http:", "https:"].includes(parsed.protocol)) return { error: "Only http and https links are allowed." };
   if (!["school", "college", "exam"].includes(item.level)) return { error: "Choose a valid learning level." };
-  if (!["science", "maths", "general"].includes(item.subject)) return { error: "Choose a valid subject." };
+  if (!["science", "maths", "computing", "language", "social", "business", "general"].includes(item.subject)) return { error: "Choose a valid subject." };
   return { value: {
     title, description, url: parsed.href, level: item.level, subject: item.subject,
     type: String(item.type || "Learning resource").trim().slice(0, 100),
     icon: String(item.icon || "📘").trim().slice(0, 12) || "📘",
-    tags: String(item.tags || (title + " " + description)).trim().slice(0, 600)
+    tags: String(item.tags || (title + " " + description)).trim().slice(0, 600),
+    languages: String(item.languages || "Not specified").trim().slice(0, 120),
+    class_range: String(item.class_range || "").trim().slice(0, 100),
+    exam: String(item.exam || "").trim().slice(0, 140),
+    license: String(item.license || "Reuse permission not verified").trim().slice(0, 240),
+    reuse_status: item.reuse_status === "reusable" ? "reusable" : "link_only",
+    license_url: String(item.license_url || "").trim().slice(0, 500),
+    resource_format: String(item.resource_format || item.type || "Web resource").trim().slice(0, 80),
+    verified_at: item.verified_at || null
   }};
 }
 async function requireAdmin(req) {
@@ -48,7 +56,7 @@ module.exports = async function handler(req, res) {
   if (!process.env.DATABASE_URL) return send(res, 500, { error: "Database is not configured." });
   try {
     if (req.method === "GET") {
-      const result = await db().query("SELECT id,title,level,subject,tags,type,description,url,icon FROM public.eduzone_resources ORDER BY created_at DESC, title ASC");
+      const result = await db().query("SELECT id,title,level,subject,tags,type,description,url,icon,languages,class_range,exam,license,reuse_status,license_url,resource_format,verified_at FROM public.eduzone_resources ORDER BY created_at DESC, title ASC");
       return send(res, 200, result.rows);
     }
     if (!["POST", "PUT", "DELETE"].includes(req.method)) {
@@ -69,15 +77,15 @@ module.exports = async function handler(req, res) {
     if (req.method === "POST") {
       const id = require("crypto").randomUUID();
       await db().query(
-        "INSERT INTO public.eduzone_resources (id,title,level,subject,tags,type,description,url,icon) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)",
-        [id,v.title,v.level,v.subject,v.tags,v.type,v.description,v.url,v.icon]
+        "INSERT INTO public.eduzone_resources (id,title,level,subject,tags,type,description,url,icon,languages,class_range,exam,license,reuse_status,license_url,resource_format,verified_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)",
+        [id,v.title,v.level,v.subject,v.tags,v.type,v.description,v.url,v.icon,v.languages,v.class_range,v.exam,v.license,v.reuse_status,v.license_url,v.resource_format,v.verified_at]
       );
       return send(res, 201, { id, ...v });
     }
     const id = String(readBody(req).id || "");
     if (!id) return send(res, 400, { error: "Resource id is required." });
     const result = await db().query(
-      "UPDATE public.eduzone_resources SET title=$2,level=$3,subject=$4,tags=$5,type=$6,description=$7,url=$8,icon=$9,updated_at=now() WHERE id=$1 RETURNING id",
+      "UPDATE public.eduzone_resources SET title=$2,level=$3,subject=$4,tags=$5,type=$6,description=$7,url=$8,icon=$9,languages=$10,class_range=$11,exam=$12,license=$13,reuse_status=$14,license_url=$15,resource_format=$16,verified_at=$17,updated_at=now() WHERE id=$1 RETURNING id",
       [id,v.title,v.level,v.subject,v.tags,v.type,v.description,v.url,v.icon]
     );
     return send(res, result.rowCount ? 200 : 404, result.rowCount ? { id, ...v } : { error: "Resource not found." });
