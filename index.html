@@ -43,7 +43,8 @@
       <div class="library-tools" aria-label="Filter study resources">
         <label class="search-box"><span aria-hidden="true">⌕</span><input id="resourceSearch" type="search" placeholder="Search by title, subject or keyword" data-i18n-placeholder="searchPlaceholder"></label>
         <select id="levelFilter" aria-label="Filter by learning level"><option value="all" data-i18n="allLevels">All levels</option><option value="school" data-i18n="schoolLevel">School (Classes 1–12)</option><option value="college" data-i18n="collegeLevel">College & diploma</option><option value="exam" data-i18n="examLevel">Competitive exams</option></select>
-        <select id="subjectFilter" aria-label="Filter by subject"><option value="all" data-i18n="allSubjects">All subjects</option><option value="science" data-i18n="science">Science</option><option value="maths" data-i18n="maths">Mathematics</option><option value="general" data-i18n="general">General learning</option></select>
+        <select id="subjectFilter" aria-label="Filter by subject"><option value="all" data-i18n="allSubjects">All subjects</option><option value="science">Science</option><option value="maths">Mathematics</option><option value="computing">Computing & IT</option><option value="language">Languages</option><option value="social">Social sciences</option><option value="business">Business</option><option value="general">General learning</option></select>
+        <select id="languageFilter" aria-label="Filter by resource language"><option value="all">All resource languages</option><option value="English">English</option><option value="Malayalam">Malayalam</option><option value="Hindi">Hindi</option><option value="English, Hindi">English + Hindi</option></select>
       </div>
       <p class="results-count" id="resultsCount" aria-live="polite"></p>
       <div class="resource-grid" id="resourceGrid"></div>
@@ -79,6 +80,11 @@
             </div>
             <label>Description<textarea id="adminDescription" rows="3" maxlength="1200" required></textarea></label>
             <label>Official resource URL<input id="adminUrl" type="url" placeholder="https://..." required></label>
+            <div class="admin-form-row"><label>Available languages<input id="adminLanguages" maxlength="120" placeholder="English, Malayalam"></label><label>Class / level details<input id="adminClassRange" maxlength="100" placeholder="Classes 9–12 / UG / Diploma"></label></div>
+            <label>Exam (if applicable)<input id="adminExam" maxlength="140" placeholder="UPSC, NEET, JEE..."></label>
+            <div class="admin-form-row"><label>Reuse permission<select id="adminReuseStatus"><option value="link_only">Link out only — reuse not verified</option><option value="reusable">Reusable under stated licence</option></select></label><label>Resource format<input id="adminFormat" maxlength="80" placeholder="Open textbook, course, question papers..."></label></div>
+            <label>Exact licence / conditions<input id="adminLicense" maxlength="240" placeholder="CC BY 4.0 / CC BY-NC-SA 4.0 / Not verified"></label>
+            <label>Licence terms URL<input id="adminLicenseUrl" type="url" placeholder="https://... (optional for link-only resources)"></label>
             <div class="admin-form-row">
               <label>Resource type<input id="adminType" maxlength="100" placeholder="Open textbook, video, notes..."></label>
               <label>Icon / emoji<input id="adminIcon" maxlength="12" value="📘"></label>
